@@ -164,8 +164,7 @@ test("pane style setters/getters", () => {
     assert.equal(root.getPaneBackgroundImageBase64DataUrl(), null);
 });
 
-test("new pane takes paneWidth and paneHeight from options",
-    { todo: "BUG: src/data/PaneData.js:64 assigns options.paneHeight to _paneWidth (copy-paste); _paneHeight never set" }, () => {
+test("new pane takes paneWidth and paneHeight from options", () => {
     const panes = new ScreenPaneDatas(null);
     const p = new ScreenPaneData({ paneDatasAsParent: panes, paneNumber: 0, paneType: T.rootPane, paneWidth: 30, paneHeight: 70 });
     assert.equal(p.getPaneWidth(), 30);

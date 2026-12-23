@@ -61,7 +61,7 @@ export default class PaneData {
 
             if (!options.cloneSrcPaneData) {
                 this._paneWidth = options["paneWidth"];
-                this._paneWidth = options["paneHeight"];
+                this._paneHeight = options["paneHeight"];
                 this._paneForegroundColor = options["paneForegroundColor"];
                 this._paneBackgroundColor = options["paneBackgroundColor"];
                 this._paneBackgroundImageBase64DataUrl = options["paneBackgroundImageBase64DataUrl"];

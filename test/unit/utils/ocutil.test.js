@@ -45,7 +45,11 @@ describe("OCUtil.getMaxDayDate (month is 1-based)", () => {
         assert.equal(OCUtil.getMaxDayDate(NaN, 1), null);
         assert.equal(OCUtil.getMaxDayDate(2024, NaN), null);
     });
-    // month 0 / 13 loop forever (getMonth() never equals -1 / 12). Callers clamp to 1..12, so not tested here.
+    test("month out of 1..12 or not an integer returns null (used to loop forever)", () => {
+        assert.equal(OCUtil.getMaxDayDate(2024, 0), null);
+        assert.equal(OCUtil.getMaxDayDate(2024, 13), null);
+        assert.equal(OCUtil.getMaxDayDate(2024, 1.5), null);
+    });
 });
 
 describe("OCUtil.isSameDateYMD", () => {

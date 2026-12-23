@@ -37,20 +37,14 @@ export default class OCUtil{
     }
 
     static getMaxDayDate( year, month ) {
-        month--;
-        const iWishDateMonth = month;
-        const d = new Date(year, iWishDateMonth );
+        if( !Number.isInteger( month ) || month < 1 || month > 12 ){
+            return null;
+        }
+        // month is 1-based: day 0 of the next month = last day of this month, local 0:00
+        const d = new Date( year, month, 0 );
         if( OCUtil.isValidDateObject(d) !== true ){
             return null;
         }
-
-        //!optimize loop
-        let day = 32;
-        do {
-            day--;
-            d.setDate(day);
-        }
-        while( d.getMonth() !== iWishDateMonth  );
         return d;
     }
 

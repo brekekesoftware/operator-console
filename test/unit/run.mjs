@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
 const srcDir = path.join(root, "src");
-const outDir = path.join(here, ".out");
+// One folder per run so that parallel runs do not delete each other's bundles.
+const outDir = path.join(here, ".out", `run-${process.pid}`);
 const filter = process.argv[2];
 
 function findTests(dir) {
@@ -43,7 +44,6 @@ if (tests.length === 0) {
     console.error("no test files matched" + (filter ? `: ${filter}` : ""));
     process.exit(1);
 }
-fs.rmSync(outDir, { recursive: true, force: true });
 await build({
     entryPoints: tests,
     outdir: outDir,
@@ -64,4 +64,5 @@ await build({
 
 const outs = tests.map((t) => path.join(outDir, path.relative(here, t)).replace(/\.js$/, ".mjs"));
 const r = spawnSync(process.execPath, ["--enable-source-maps", "--test", "--test-reporter=spec", ...outs], { stdio: "inherit" });
+fs.rmSync(outDir, { recursive: true, force: true });
 process.exit(r.status ?? 1);

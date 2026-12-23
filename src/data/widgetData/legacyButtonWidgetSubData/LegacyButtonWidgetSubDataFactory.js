@@ -1,4 +1,3 @@
-import DividerDataFactory from "../../DividerDataFactory";
 import LegacyButtonWidgetSubData from "./LegacyButtonWidgetSubData";
 import LegacyButtonWidgetSubData_dummyButton from "./LegacyButtonWidgetSubData_dummyButton";
 import LegacyButtonWidgetSubData_callTalkingButton from "./LegacyButtonWidgetSubData_callTalkingButton";

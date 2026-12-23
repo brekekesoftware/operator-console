@@ -1,4 +1,3 @@
-import EditorWidgetFactory from "../../editor/widget/editor/EditorWidgetFactory";
 import WidgetData from "./WidgetData";
 import LegacyButtonWidgetData from "./LogacyButtonWidgetData";
 import CallPanelWidgetData from "./CallPanelWidgetData";

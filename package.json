@@ -32,7 +32,8 @@
   },
   "scripts": {
     "build:prd": "webpack --mode production --progress",
-    "build:dev": "webpack --mode development --progress"
+    "build:dev": "webpack --mode development --progress",
+    "test:unit": "node test/unit/run.mjs"
   },
   "devDependencies": {
     "css-loader": "^5.2.6",

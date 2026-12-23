@@ -34,6 +34,7 @@ export default class LegacyButtonWidgetData extends WidgetData{
     }
 
     _setSubDataByOptions( options, subDataOptions, dataVersion = null ){
+        subDataOptions = Object.assign( {}, subDataOptions );
         subDataOptions["legacyButtonWidgetDataAsParent"] = this;
         this._subData = LegacyButtonWidgetSubDataFactory.getLegacyButtonWidgetSubDataFactoryStaticInstance().newLegacyButtonWidgetSubDataInstance( options, subDataOptions, dataVersion );
     }

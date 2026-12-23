@@ -81,15 +81,13 @@ test("empty ScreenData round trip", () => {
 });
 
 test("full layout: JSON round trip is stable", () => {
-    // compare against the saved string: loading writes into the object it is given (see the todo below)
     const saved = JSON.stringify(buildLayout().getDataAsObject());
     const o2 = json(ScreenData.createScreenDataFromObject(JSON.parse(saved)).getDataAsObject());
     assert.deepEqual(o2, JSON.parse(saved));
     assert.deepEqual(json(ScreenData.createScreenDataFromObject(o2).getDataAsObject()), JSON.parse(saved));
 });
 
-test("loading does not modify the saved object",
-    { todo: "BUG: src/data/widgetData/LogacyButtonWidgetData.js:37 writes legacyButtonWidgetDataAsParent (circular ref) into the caller's saved legacyButtonWidgetSubDataOptions; JSON.stringify of that object then throws" }, () => {
+test("loading does not modify the saved object", () => {
     const o = json(buildLayout().getDataAsObject());
     const before = JSON.stringify(o);
     ScreenData.createScreenDataFromObject(o);

@@ -115,6 +115,7 @@ export  default class CallHistory2CallInfo {
         }
 
         if (typeof o === 'string' || o instanceof String){
+            // CAREFUL(relied): \ 自体を escape しないので、値の中の文字列 \t は読み戻すとタブになる。直すと PBX に保存済みの履歴（CallHistory2._save）の読み方が変わる（2026-12）
             let s = o.replaceAll("\t", "\\t");
             s = s.replaceAll("\n", "\\n");
             s = s.replaceAll("\r", "\\r");
@@ -177,6 +178,7 @@ export  default class CallHistory2CallInfo {
         }
         else {
             const sAddCallMillisTimeValue = CallHistory2CallInfo.fromTsvValue( valueColumns[ addCallMillisTimeColumnIndex ] );
+            // CAREFUL(relied): parseInt は throw しないので catch に届かず、不正な時刻は NaN のまま残る（endCallMillisTime・answeredAt も同じ）。直すと保存済みの行が消える・並びが変わる（CallHistory2.js:451-459）（2026-12）
             try {
                 addCallMillisTimeValue = parseInt(sAddCallMillisTimeValue);
             }
@@ -186,6 +188,7 @@ export  default class CallHistory2CallInfo {
             }
         }
 
+        // CAREFUL(relied): 列が無い（index -1）・行がヘッダより短いと undefined の trim() で TypeError になり読み込みが止まる。止まると CallHistory2.js:65-66 が PBX への保存を抑える（2026-12）
         let endCallMillisTimeValue = null;
         if( valueColumns.length <= endCallMillisTimeColumnIndex ) {
             //console.warn("The 'endCallMillisTime' column does not exist.");

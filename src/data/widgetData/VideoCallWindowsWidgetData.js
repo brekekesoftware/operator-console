@@ -239,6 +239,7 @@ export default class VideoCallWindowsWidgetData extends WidgetData {
         if( widget_ver0_1.outsideShadow_verticalOffset ){
             this._outsideShadow_verticalOffset = widget_ver0_1.outsideShadow_verticalOffset;
         }
+        // CAREFUL(unknown): 0.1 の素のオブジェクトに getBgColor/getFgColor は無いので色が取り込まれない。直すと 0.1 から変換したレイアウトの色が変わる（2026-12）
         if( widget_ver0_1.getBgColor ){
             this._bgColor = widget_ver0_1.bgColor;
         }

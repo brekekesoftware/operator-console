@@ -37,6 +37,7 @@ export default class LineTableEditorWidgetSettings extends EditorWidgetSettings 
         this.getEditScreenViewAsParent().commitEdit();
     }
 
+    // CAREFUL(unknown): 欄を空にすると null で全行が消えたまま commitEdit、小数だと LineTableWidgetData の arr.length で RangeError。空にして全行を消す使い方に頼っているかは不明（2026-12）
     _onChangeLineCount( lineCount ){
         const widgetData = this._getWidgetData();
         //const lineCount = e.currentTarget.value;

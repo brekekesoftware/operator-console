@@ -2,6 +2,7 @@ import React from 'react';
 import {Rnd} from "react-rnd";
 import clsx from "clsx";
 
+// CAREFUL(relied): オブジェクトをキーにしているので全ウィジェットが "[object Object]" の1キーを共有し、最後に作った EditorWidget だけが残る。矢印キー移動（EditScreenView.jsx:323）はこの共有に乗って動いている（2026-12）
 const _EDITOR_WIDGETS = {};    //widgetData/EditorWidget
 export default class EditorWidget extends React.Component {
 

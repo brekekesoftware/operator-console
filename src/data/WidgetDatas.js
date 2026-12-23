@@ -118,6 +118,7 @@ export default class WidgetDatas{
   //     this._WidgetDataArray.push( widgetData );
   // }
 
+  // CAREFUL(relied): 一覧に無い widgetData だと splice(-1,1) で末尾を消して足す。矢印キー移動（EditorWidget.jsx:92、_EDITOR_WIDGETS のキーの取り違え）で起きうる。-1 を弾くと重なり順が変わる（2026-12）
   setIndexToLastByWidgetData( widgetData ){
     const widgetIndex = this._WidgetDataArray.findIndex( (item) => item === widgetData );
     this._WidgetDataArray.splice( widgetIndex, 1 );

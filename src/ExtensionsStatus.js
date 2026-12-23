@@ -56,6 +56,7 @@ export default class ExtensionsStatus{
             extensionStatusKeys = null;
         }
 
+        // CAREFUL(unknown): 項目があり callStatus が無いと Object.hasOwn(undefined) で TypeError（今は callStatus 無しの項目を作る所が無い）。throw しない形にすると Campon への通知と転送が走る（2026-12）
         const bRemoved =
 			Object.hasOwn(  extensionsStatus, extensionId ) === false ||
 			!extensionStatusKeys || extensionStatusKeys.length === 0 ||

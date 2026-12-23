@@ -66,6 +66,9 @@ export default class OCUtil{
 
 
     static removeChar( s , c ){
+        if( !c ){
+            return s;
+        }
         let bContinue = true;
         let sRemoved = s;
         while( bContinue) {

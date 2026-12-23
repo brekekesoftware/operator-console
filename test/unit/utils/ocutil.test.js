@@ -79,7 +79,7 @@ describe("OCUtil.removeChar", () => {
     test("only that char", () => {
         assert.equal(OCUtil.removeChar("$$$", "$"), "");
     });
-    // removeChar(s, "") never terminates; only called with '$'.
+    test("empty c returns s unchanged (used to loop forever)", () => { assert.equal(OCUtil.removeChar("a$b", ""), "a$b"); });
 });
 
 describe("OCUtil.getExtensionStatusClassName / isExtensionBusy", () => {

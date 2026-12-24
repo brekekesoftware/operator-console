@@ -2,6 +2,7 @@ import React from 'react';
 import EditorWidgetSettings from "./EditorWidgetSettings";
 import i18n from "../../../i18n";
 import {Select} from "antd";
+import CommitNumberInput from "./CommitNumberInput";
 
 const MAX_LINE_COUNT = 300;
 
@@ -37,9 +38,8 @@ export default class LineTableEditorWidgetSettings extends EditorWidgetSettings 
         this.getEditScreenViewAsParent().commitEdit();
     }
 
-    // TODO(P2): 入力途中の値も適用するので、10 を打ち直す・Backspace で消す途中の 1 で 2～10 行目の設定が消える。確定（blur / Enter）時だけ適用する形にする
     _onChangeLineCount( lineCount ){
-        if( !Number.isInteger( lineCount ) ){  //null when the field is empty
+        if( !Number.isInteger( lineCount ) ){
             return;
         }
         const widgetData = this._getWidgetData();
@@ -285,7 +285,15 @@ export default class LineTableEditorWidgetSettings extends EditorWidgetSettings 
         const jsx =   (
             <div className="brOCWidgetSettingsPanel">
                 <p className="brOCSettingsSectionHeading">{i18n.t("Settings")}</p>
-                {this._renderNumberField("lineCount", lineCount, (count) => this._onChangeLineCount(count), {min: 0, max: MAX_LINE_COUNT, precision: 0})}
+                <div className="brOCSettingsField">
+                    <p className="brOCSettingsFieldLabel">{i18n.t("lineCount")}</p>
+                    <div className="brOCSettingsFieldBox">
+                        {/* Rows beyond the count are discarded with their settings, so intermediate values must not be applied. */}
+                        <CommitNumberInput className="brOCSettingsFieldInput" variant="borderless" value={lineCount}
+                                           min={0} max={MAX_LINE_COUNT} precision={0}
+                                           onCommit={(count) => this._onChangeLineCount(count)}/>
+                    </div>
+                </div>
                 {lineDataArray.map((lineData, i) => {
                     return (<div key={i}>
                         <p className="brOCSettingsSectionHeading">{i18n.t("line") + " " + (i + 1)}</p>

@@ -100,10 +100,12 @@ export default class TabsData{
         return count;
     }
 
-    // CAREFUL(relied): 選択キーが一覧に無いと splice(-1,1) で末尾のタブを消して TypeError。-1 を弾くと呼び出し元 EditScreenView.jsx:510 が無反応のまま commitEdit して動きが変わる（2026-12）
     removeSelectedTabData(){
         const iTabKey = this.getSelectedTabKeyAsInt();
         const tabIndex = this.getTabDataIndexByTabKeyAsInt( iTabKey );
+        if( tabIndex === -1 ){
+            return false;
+        }
 
         const deletedArray = this._TabDataArray.splice( tabIndex ,1 );
 
@@ -210,7 +212,7 @@ export default class TabsData{
     insertTab( tabTitle ){
         const tabKeyAsInt = this._createTabKeyAsInt();
         const tabData = new TabData( this, tabKeyAsInt, tabTitle );
-        // CAREFUL(unknown): 選択キーが一覧に無いと selectedIndex が -1 で splice(-1,0) になり、末尾の1つ手前に入る。直すかは removeSelectedTabData と一緒に決める（2026-12）
+        // CAREFUL(unknown): 選択キーが一覧に無いと selectedIndex が -1 で splice(-1,0) になり、末尾の1つ手前に入る（2026-12）
         const selectedIndex = this.getTabDataIndexByTabKeyAsInt( this.getSelectedTabKeyAsInt() );
         this._TabDataArray.splice( selectedIndex, 0,  tabData );
         return tabData;

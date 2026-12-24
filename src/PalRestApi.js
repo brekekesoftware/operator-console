@@ -205,22 +205,15 @@ export default class PalRestApi{
                             return 0;
                         }
                     }
-                    // CAREFUL(unknown): failFunc はこの関数に無く（initPalRestApi の局所変数）、下の外側の catch の err も未定義なので、失敗は ReferenceError として呼び出し元の failFunc(err) に行く。直すとログの出方が変わる（2026-12）
                     catch(err){
                         console.error("Failed to start MFA. error=" , err  );
-                        if( failFunc ) {
-                            throw err;
-                        }
-                        return 0;
+                        throw err;
                     }
                 }
             }
             catch( error ){
                 console.error("Failed to PAL rest API(device_token/check). error=" , error  );
-                if( failFunc ) {
-                    throw err;
-                }
-                return 0;
+                throw error;
             }
             
         }

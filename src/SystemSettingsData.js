@@ -87,7 +87,6 @@ export default class SystemSettingsData {
         //!modify systemSettingsData
         this._Data.autoDialMaxDisplayCount = appData.autoDialMaxDisplayCount;
         this._Data.autoDialMaxSaveCount = appData.autoDialMaxSaveCount;
-        //TODO(P2): camponTimeoutMillis を更新しない(設定画面の秒が LineTable の getCamponTimeoutMillis に効かない)。直すなら下の _formatSystemSettingsAppData の既定値(ms を秒フィールドへ)も / 1000 に直す。片方だけだと桁違いで Campon が即タイムアウトする。保存済みの秒の運用が変わるため保留
         this._Data.camponTimeoutSeconds = appData.camponTimeoutSeconds;
         this._Data.camponTimeoutMillis = appData.camponTimeoutSeconds * 1000;
         this._Data.shortDials = appData.shortDials;
@@ -420,6 +419,10 @@ export default class SystemSettingsData {
         appData.autoDialMaxDisplayCount = appData.autoDialMaxDisplayCount ? appData.autoDialMaxDisplayCount : CallHistory.getDefaultMaxDisplayCount();
         appData.autoDialMaxSaveCount = appData.autoDialMaxSaveCount ? appData.autoDialMaxSaveCount : CallHistory.getDefaultMaxSaveCount();
         appData.camponTimeoutSeconds = appData.camponTimeoutSeconds ? appData.camponTimeoutSeconds : Campon.getDefaultCamponTimeoutMilliSeconds() / 1000;
+        // 3.0.0.5 より前は未設定のときここに ms(3600000) を保存していた。setTimeout の上限(2^31-1 ms)を超える値は即タイムアウトになるので既定値に戻す
+        if( !( appData.camponTimeoutSeconds * 1000 <= 2147483647 ) ){
+            appData.camponTimeoutSeconds = Campon.getDefaultCamponTimeoutMilliSeconds() / 1000;
+        }
         appData.shortDials = appData.shortDials ? appData.shortDials : null;
         appData.ringtoneInfos = appData.ringtoneInfos ? appData.ringtoneInfos : null;
         appData.ringtoneInfos2 = appData.ringtoneInfos2 ? appData.ringtoneInfos2 : null;

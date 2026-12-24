@@ -224,8 +224,7 @@ test("TabsData removeSelectedTabData: middle -> next, last -> previous", () => {
     assert.equal(t.getSelectedTabKeyAsInt(), 2);
 });
 
-test("TabsData removeSelectedTabData with a stale selected key removes nothing",
-    { todo: "BUG: src/data/TabsData.js:107 stale selected key gives index -1; splice(-1,1) drops the last tab, then throws TypeError" }, () => {
+test("TabsData removeSelectedTabData with a stale selected key removes nothing", () => {
     const t = tabsWith(["a", "b", "c"]);
     t.setSelectedTabKeyAsInt(9);
     t.removeSelectedTabData();

@@ -103,8 +103,7 @@ test("setIndexToLastByWidgetData moves to the end (render order)", () => {
     assert.deepEqual(w.getWidgetDataArray(), [b, c, a], "already last");
 });
 
-test("setIndexToLastByWidgetData with a foreign widget keeps the list unchanged",
-    { todo: "BUG: src/data/WidgetDatas.js:123 findIndex -1 goes to splice(-1,1): drops the last widget and appends the foreign one" }, () => {
+test("setIndexToLastByWidgetData with a foreign widget keeps the list unchanged", () => {
     const w = new WidgetDatasForNoTabs(null);
     const a = w.addWidgetData(IDS.text, 0, 0, 1, 1);
     const b = w.addWidgetData(IDS.text, 0, 0, 1, 1);

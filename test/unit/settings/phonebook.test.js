@@ -164,14 +164,12 @@ test("Factory: phonebookItem is passed through", () => {
     assert.equal(Factory.createPhonebookContactInfozInfoTry("$tel_work", "W", "1", "phone", item).getPhonebookItem(), item);
 });
 
-test("Factory: tel info reports isTelKey() true",
-    { todo: "BUG: Factory passes isTelKey (boolean) into the `type` slot, so Info's `type === \"phone\"` is never true" }, () => {
+test("Factory: tel info reports isTelKey() true", () => {
     const i = Factory.createPhonebookContactInfozInfoTry("$tel_work", "Work", "1", "phone");
     assert.equal(i.isTelKey(), true);
 });
 
-test("Factory: tel info without title gets the derived title ('mobile') and mobile icon",
-    { todo: "BUG: same as above; title stays '$tel_mobile' and the icon falls back to the generic tel icon" }, () => {
+test("Factory: tel info without title gets the derived title ('mobile') and mobile icon", () => {
     const i = Factory.createPhonebookContactInfozInfoTry("$tel_mobile", null, "1", null);
     assert.equal(i.getTitle(), "mobile");
     assert.equal(i.getSvgPathD(), new TelInfo("$tel_x", "mobile", "1", "phone").getSvgPathD());

@@ -227,7 +227,7 @@ export default class WebphoneCallInfo extends ACallInfo {
     /**
      *  Overload method
      */
-    // CAREFUL(unknown): _isHangupSelf を _hangup() の後で立てる。Web Phone が call_end を同期で出すと、自分で拒否した着信が不在着信になる疑い（PalCallInfo は先に立てる）。先に立てると _hangup() が例外を投げたときにフラグが残る（2026-12）
+    // NOFIX(intended): フラグは後で立てても間に合う。webphone.js の call_end は onCallRemove が addCallHistory を await した後に出る（2026-12）
     hangup(){
         this._hangup();
         this._isHangupSelf = true;

@@ -261,6 +261,13 @@ test("set: campon seconds update the millis used by LineTable", () => {
     assert.equal(d.getCamponTimeoutMillis(), 30000);
 });
 
+test("set: campon seconds beyond the setTimeout limit fall back to 1 hour", () => {
+    for (const [sec, want] of [[2147483, 2147483000], [2147484, 3600000], [3600000, 3600000], ["30", 30000]]) {
+        const { d } = apply({ camponTimeoutSeconds: sec });
+        assert.equal(d.getCamponTimeoutMillis(), want, String(sec));
+    }
+});
+
 test("set: missing campon seconds -> 1 hour in millis", () => {
     const { d } = apply({});
     assert.equal(d.getCamponTimeoutMillis(), 3600000);

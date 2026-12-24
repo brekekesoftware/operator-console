@@ -330,8 +330,7 @@ test("Text importFromWidget_ver0_1", () => {
     assert.equal(t.getTextBorderRadius(), 4);
 });
 
-test("VideoCallWindows importFromWidget_ver0_1 imports fg/bg colors",
-    { todo: "BUG: src/data/widgetData/VideoCallWindowsWidgetData.js:242,245 test widget_ver0_1.getBgColor/getFgColor (never set) instead of bgColor/fgColor" }, () => {
+test("VideoCallWindows importFromWidget_ver0_1 imports fg/bg colors", () => {
     const v = new D.VideoCallWindowsWidgetData({ widgetTypeId: IDS.videoCallWindows });
     v.importFromWidget_ver0_1({ bgColor: "#b", fgColor: "#f", borderRadius: 3 });
     assert.equal(v.getBorderRadius(), 3);

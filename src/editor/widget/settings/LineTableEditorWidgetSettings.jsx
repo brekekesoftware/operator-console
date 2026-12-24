@@ -37,8 +37,11 @@ export default class LineTableEditorWidgetSettings extends EditorWidgetSettings 
         this.getEditScreenViewAsParent().commitEdit();
     }
 
-    // CAREFUL(unknown): 欄を空にすると null で全行が消えたまま commitEdit、小数だと LineTableWidgetData の arr.length で RangeError。空にして全行を消す使い方に頼っているかは不明（2026-12）
+    // TODO(P2): 入力途中の値も適用するので、10 を打ち直す・Backspace で消す途中の 1 で 2～10 行目の設定が消える。確定（blur / Enter）時だけ適用する形にする
     _onChangeLineCount( lineCount ){
+        if( !Number.isInteger( lineCount ) ){  //null when the field is empty
+            return;
+        }
         const widgetData = this._getWidgetData();
         //const lineCount = e.currentTarget.value;
         widgetData.setLineDataArrayCount( lineCount );
@@ -282,7 +285,7 @@ export default class LineTableEditorWidgetSettings extends EditorWidgetSettings 
         const jsx =   (
             <div className="brOCWidgetSettingsPanel">
                 <p className="brOCSettingsSectionHeading">{i18n.t("Settings")}</p>
-                {this._renderNumberField("lineCount", lineCount, (count) => this._onChangeLineCount(count), {min: 0, max: MAX_LINE_COUNT})}
+                {this._renderNumberField("lineCount", lineCount, (count) => this._onChangeLineCount(count), {min: 0, max: MAX_LINE_COUNT, precision: 0})}
                 {lineDataArray.map((lineData, i) => {
                     return (<div key={i}>
                         <p className="brOCSettingsSectionHeading">{i18n.t("line") + " " + (i + 1)}</p>

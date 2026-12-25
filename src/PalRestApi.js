@@ -79,7 +79,7 @@ export default class PalRestApi{
                     const sDeviceTokenKey = "br+dtoken+" + options.tenant + "+" + options.username;
                     window.localStorage.removeItem( sDeviceTokenKey );
                     
-                    const options2 = window.structuredClone(options);
+                    const options2 = {...options};  //structuredClone throws DataCloneError (options has functions)
                     options2["useDeviceToken"] = false;
                     await this.initPalRestApi( options2 );
                     return null;

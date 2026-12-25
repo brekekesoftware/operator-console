@@ -494,7 +494,6 @@ export default class EditScreenView extends React.Component {
     if( b !== true ){
       throw new Error("Remove EditorWidget failed.");
     }
-    EditorWidget.onRemoveWidgetByEditScreenView_static( this, editorWidgetData );
 
     this.commitEdit({settingsContainerOrDivider:null, propertiesMode: _PROPERTIES_MODE.none } );
   }

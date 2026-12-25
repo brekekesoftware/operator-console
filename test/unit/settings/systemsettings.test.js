@@ -68,9 +68,11 @@ test("defaults: auto dial sizes undefined", () => {
     }
 });
 
-test("getAutoDialMaxDisplayCount returns the display count",
-    { todo: "BUG (known TODO(P2) SystemSettingsData.js:24): returns autoDialMaxSaveCount (3000) instead of autoDialMaxDisplayCount (500)" }, () => {
-    assert.equal(new SystemSettingsData(null).getAutoDialMaxDisplayCount(), 500);
+test("getAutoDialMaxDisplayCount and getAutoDialMaxSaveCount are independent", () => {
+    const d = new SystemSettingsData(null);
+    assert.deepEqual([d.getAutoDialMaxDisplayCount(), d.getAutoDialMaxSaveCount()], [500, 3000]);
+    const changed = apply({ autoDialMaxDisplayCount: 7, autoDialMaxSaveCount: 8 }).d;
+    assert.deepEqual([changed.getAutoDialMaxDisplayCount(), changed.getAutoDialMaxSaveCount()], [7, 8]);
 });
 
 test("size setters / getters", () => {

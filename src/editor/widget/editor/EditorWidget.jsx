@@ -2,25 +2,12 @@ import React from 'react';
 import {Rnd} from "react-rnd";
 import clsx from "clsx";
 
-// CAREFUL(relied): オブジェクトをキーにしているので全ウィジェットが "[object Object]" の1キーを共有し、最後に作った EditorWidget だけが残る。矢印キー移動（EditScreenView.jsx:323）はこの共有に乗って動いている（2026-12）
-const _EDITOR_WIDGETS = {};    //widgetData/EditorWidget
 export default class EditorWidget extends React.Component {
 
     constructor(props) {
         super(props);
         this._EditorPaneAsParent = props["editorPane"]; //tabs or noTabs
-        const widgetData = props["widgetData"];
-        _EDITOR_WIDGETS[ widgetData ] = this;
     }
-
-    static onRemoveWidgetByEditScreenView_static( editScreenViewAsCaller, widgetData ){
-        delete _EDITOR_WIDGETS[ widgetData ];
-    }
-
-    // static _getEditorWidgetByWidgetData_static( widgetData ){
-    //     const editorWidget = _EDITOR_WIDGETS[ widgetData ];
-    //     return editorWidget;
-    // }
 
     getWidgetData(){
         return this.props["widgetData"];
@@ -43,8 +30,7 @@ export default class EditorWidget extends React.Component {
     }
 
 
-    _onWidgetMoved = ( x, y, widgetData ) => {
-        const editView = this._EditorPaneAsParent.getEditScreenView();
+    static _moveWidget_static( editView, x, y, widgetData ){
         const editingScreenGrid = editView.getEditingScreenGrid();
 
         //drag limit
@@ -74,26 +60,12 @@ export default class EditorWidget extends React.Component {
             y -= ry;
         }
 
-        const paneData = this._EditorPaneAsParent.getEditingPaneData();
-        let widgetDatas;
-        if( paneData.getEnableTabs() === true ) {
-            const tabsData = paneData.getTabsData();
-            const tabData = tabsData.getSelectedTabData();
-            widgetDatas = tabData.getWidgetDatas();
-        }
-        else{
-            widgetDatas = paneData.getWidgetDatasForNoTabs();
-        }
-
-
-        //const widgetDataArray = widgetDatas.getWidgetDataArray();
-        //const widgetData = widgetDataArray[ widgetIndex ];
         widgetData.setWidgetRelativePositionX( x );
         widgetData.setWidgetRelativePositionY( y );
-        widgetDatas.setIndexToLastByWidgetData( widgetData ); //render last
+        widgetData.getWidgetDatasAsParent().setIndexToLastByWidgetData( widgetData ); //render last
     }
 
-    _moveWidgetForOnKeyDown( ev, widgetData, eWidget ){
+    static _moveWidgetForOnKeyDown_static( editView, ev, widgetData, eWidget ){
         ev.stopPropagation();
         ev.preventDefault();
         const eParent = eWidget.parentElement;
@@ -101,31 +73,30 @@ export default class EditorWidget extends React.Component {
         const rectWidget = eWidget.getBoundingClientRect();
         const x = eParent.scrollLeft + rectWidget.left - rectParent.left;
         const y = eParent.scrollTop + rectWidget.top - rectParent.top;
-        const editView = this._EditorPaneAsParent.getEditScreenView();
         const editingScreenGrid = editView.getEditingScreenGrid();
 
         const keyCode = ev.keyCode;
         switch( keyCode ){
             case 38:    //Up arrow
-                this._onWidgetMoved( x, y - editingScreenGrid - 0.1, widgetData );    //!bad -0.1
+                EditorWidget._moveWidget_static( editView, x, y - editingScreenGrid - 0.1, widgetData );    //!bad -0.1
                 break;
             case 40:    //Down arrow
-                this._onWidgetMoved( x, y + editingScreenGrid, widgetData );
+                EditorWidget._moveWidget_static( editView, x, y + editingScreenGrid, widgetData );
                 break;
             case 37:    //Left arrow
-                this._onWidgetMoved( x - editingScreenGrid, y, widgetData );
+                EditorWidget._moveWidget_static( editView, x - editingScreenGrid, y, widgetData );
                 break;
             case 39:    //Right arrow
-                this._onWidgetMoved( x + editingScreenGrid, y, widgetData );
+                EditorWidget._moveWidget_static( editView, x + editingScreenGrid, y, widgetData );
                 break;
             default:
                 console.error("Invalid call.");
                 return;
         }
-        this._EditorPaneAsParent.getEditScreenView().commitEdit();
+        editView.commitEdit();
     }
 
-    _onKeyDownFromEditScreenView( ev, widgetData, eWidget ){
+    static _onKeyDownFromEditScreenView_static( editView, ev, widgetData, eWidget ){
         //const eWidget = ev.target.parentElement;    //Rnd tag
         //const eWidget = ev.target;    //Rnd tag
         // if( eWidget.classList.contains("brOCSelectingWidget") !== true ){
@@ -135,16 +106,16 @@ export default class EditorWidget extends React.Component {
         const keyCode = ev.keyCode;
         switch( keyCode ){
             case 38:    //Up arrow
-                this._moveWidgetForOnKeyDown( ev, widgetData, eWidget );
+                EditorWidget._moveWidgetForOnKeyDown_static( editView, ev, widgetData, eWidget );
                 break;
             case 40:    //Down arrow
-                this._moveWidgetForOnKeyDown( ev, widgetData, eWidget );
+                EditorWidget._moveWidgetForOnKeyDown_static( editView, ev, widgetData, eWidget );
                 break;
             case 37:    //Left arrow
-                this._moveWidgetForOnKeyDown( ev, widgetData, eWidget );
+                EditorWidget._moveWidgetForOnKeyDown_static( editView, ev, widgetData, eWidget );
                 break;
             case 39: //Right arrow
-                this._moveWidgetForOnKeyDown( ev, widgetData, eWidget );
+                EditorWidget._moveWidgetForOnKeyDown_static( editView, ev, widgetData, eWidget );
                 break;
         }
 
@@ -155,7 +126,7 @@ export default class EditorWidget extends React.Component {
     _onDragStop( ev, data, widgetData  ){
         ev.stopPropagation();
         ev.preventDefault();
-        this._onWidgetMoved(  data.lastX, data.lastY, widgetData );
+        EditorWidget._moveWidget_static( this._EditorPaneAsParent.getEditScreenView(), data.lastX, data.lastY, widgetData );
 //        this.makeWidgetOnTop(i);
         this._EditorPaneAsParent.getEditScreenView().commitEdit();
         this._EditorPaneAsParent.getEditScreenView().setSelectingEditorWidgetDataToState( widgetData );
@@ -210,13 +181,12 @@ export default class EditorWidget extends React.Component {
     }
 
     static onSelectingEditorWidgetKeyDownByEditScreenView_static( editScreenViewAsCaller, ev, widgetData ){
-        const editorWidget = _EDITOR_WIDGETS[ widgetData ];
         const eWidget = ev.target.querySelector(".brOCSelectingWidget");
         if( !eWidget ){
             //Another element has focus etc.
             return;
         }
-        editorWidget._onKeyDownFromEditScreenView( ev, widgetData, eWidget );
+        EditorWidget._onKeyDownFromEditScreenView_static( editScreenViewAsCaller, ev, widgetData, eWidget );
     }
 
     _onMouseDown( ev, widgetData  ){

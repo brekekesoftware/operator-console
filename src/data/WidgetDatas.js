@@ -118,7 +118,6 @@ export default class WidgetDatas{
   //     this._WidgetDataArray.push( widgetData );
   // }
 
-  // 一覧に無い widgetData は矢印キー移動で来うる（EditorWidget.jsx の _EDITOR_WIDGETS のキーの取り違え）
   setIndexToLastByWidgetData( widgetData ){
     const widgetIndex = this._WidgetDataArray.findIndex( (item) => item === widgetData );
     if( widgetIndex === -1 ){

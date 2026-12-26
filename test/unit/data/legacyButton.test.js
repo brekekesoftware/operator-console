@@ -225,8 +225,7 @@ test("button importFromWidget_ver0_1 picks the subtype by name", () => {
     assert.equal(s.getOuterBorderThickness(), 1);
 });
 
-test("button importFromWidget_ver0_1 with an unknown subtype name falls back to dummy",
-    { todo: "BUG: unknown 0.1 subtype name gives id null; the factory then hits the TypeError at LegacyButtonWidgetSubDataFactory.js:64, so importFromWidget_ver0_1 throws (called without try at src/index.jsx:6841; LogacyButtonWidgetData.js:82 has a forBug note)" }, () => {
+test("button importFromWidget_ver0_1 with an unknown subtype name falls back to dummy", () => {
     const w = new LegacyButtonWidgetData({ widgetTypeId: BTN });
     w.importFromWidget_ver0_1({ subtype: "LegacyNoSuchButton", label: "x" });
     assert.ok(w.getSubData() instanceof subs.dummyButton);

@@ -85,7 +85,7 @@ export default class OCUtil{
         const status = Object.values(extensionsStatus?.[extensionId]?.callStatus || {});
         const b = (status.find(s => s === 'talking') && true) ||
             (status.find(s => ['holding', 'calling', 'ringing'].includes(s)) && true) ||
-            (extensionsStatus?.[extensionId]?.registered ? true : false);
+            false;
         return b;
     }
 

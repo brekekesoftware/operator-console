@@ -349,7 +349,7 @@ export default class LineTableWidgetData extends WidgetData {
 
     }
 
-    static _resizeLineDatasArray(arr, newSize) {
+    _resizeLineDatasArray(arr, newSize) {
         while(newSize > arr.length) {
             const options = {
                 "lineTableWidgetDataAsParent" : this
@@ -409,7 +409,7 @@ export default class LineTableWidgetData extends WidgetData {
     }
 
     setLineDataArrayCount( count ){
-        LineTableWidgetData._resizeLineDatasArray( this._LineDataArray, count  );
+        this._resizeLineDatasArray( this._LineDataArray, count  );
     }
 
     getLineDataArray(){

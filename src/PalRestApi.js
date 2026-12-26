@@ -128,7 +128,7 @@ export default class PalRestApi{
                             break;
                             default:
                                 if( failFunc ){
-                                    failFunc();
+                                    failFunc( new Error("Failed to start MFA.") );
                                 }
                             break;
                         }

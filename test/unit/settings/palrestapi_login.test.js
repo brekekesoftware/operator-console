@@ -62,3 +62,15 @@ test("login: 401 without a device token, or another status with one, is not retr
     assert.equal(r.calls[0][1].status, 500);
     assert.equal(localStorage.getItem(KEY), "keep");
 });
+
+test("login: an MFA start that is not OK fails with an Error", async () => {
+    const p = { ok: true, status: 200, json: async () => ({ token: "T", mfa_required: true }) };
+    const orig = PalRestApi.prototype._startMfa;
+    PalRestApi.prototype._startMfa = async () => ({ status: "NG" });
+    try {
+        const { calls } = await login([p]);
+        assert.equal(calls.length, 1);
+        assert.equal(calls[0][0], "fail");
+        assert.ok(calls[0][1] instanceof Error);
+    } finally { PalRestApi.prototype._startMfa = orig; }
+});

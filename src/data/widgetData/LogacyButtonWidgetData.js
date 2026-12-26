@@ -80,7 +80,11 @@ export default class LegacyButtonWidgetData extends WidgetData{
     //!override
     importFromWidget_ver0_1(widget_ver0_1) {
         const subtypeName = widget_ver0_1.subtype;
-        const subtypeId = LegacyButtonWidgetSubData.getLegacyButtonWidgetSubtypeId( subtypeName );  //!forBug check null and return false(Import failed).   /!future
+        let subtypeId = LegacyButtonWidgetSubData.getLegacyButtonWidgetSubtypeId( subtypeName );
+        if( subtypeId === null ){   //Keep the position and label, and let the other widgets be converted.
+            console.warn("Unknown button subtype was imported as a dummy button. subtype=" + subtypeName );
+            subtypeId = LegacyButtonWidgetSubData.LEGACY_BUTTON_WIDGET_SUBTYPE_IDS.dummy;
+        }
         const subData = this.setSubDataBySubtypeId(subtypeId);
         subData.importLegacyButtonWidgetSubDataFromWidget_ver0_1( widget_ver0_1 );
     }

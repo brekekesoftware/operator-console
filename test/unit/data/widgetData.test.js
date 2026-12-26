@@ -391,8 +391,7 @@ test("LineTable: setLineDataArrayCount grows with empty lines and shrinks", () =
     assert.equal(o.lineCount, 0);
 });
 
-test("LineTable: lines added by setLineDataArrayCount point at the widget",
-    { todo: "BUG: src/data/widgetData/LineTableWidgetData.js:355 static _resizeLineDatasArray passes `this` (the class) as lineTableWidgetDataAsParent; latent, nothing reads it yet" }, () => {
+test("LineTable: lines added by setLineDataArrayCount point at the widget", () => {
     const lt = new D.LineTableWidgetData({ widgetTypeId: IDS.lineTable });
     lt.setLineDataArrayCount(1);
     assert.equal(lt.getLineDataArray()[0]._LineTableWidgetDataAsParent, lt);

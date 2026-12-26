@@ -111,7 +111,7 @@ export default class TabsData{
 
         //Change selected tab key
         const bDeleted = deletedArray.length !== 0;
-        if( bDeleted ){
+        if( bDeleted && this._TabDataArray.length !== 0 ){
             let  newSelectedTabDataIndex;
             if( this._TabDataArray.length <= tabIndex ){
                 newSelectedTabDataIndex = this._TabDataArray.length - 1;
@@ -212,9 +212,9 @@ export default class TabsData{
     insertTab( tabTitle ){
         const tabKeyAsInt = this._createTabKeyAsInt();
         const tabData = new TabData( this, tabKeyAsInt, tabTitle );
-        // CAREFUL(unknown): 選択キーが一覧に無いと selectedIndex が -1 で splice(-1,0) になり、末尾の1つ手前に入る（2026-12）
         const selectedIndex = this.getTabDataIndexByTabKeyAsInt( this.getSelectedTabKeyAsInt() );
-        this._TabDataArray.splice( selectedIndex, 0,  tabData );
+        const insertIndex = selectedIndex === -1 ? this._TabDataArray.length : selectedIndex;
+        this._TabDataArray.splice( insertIndex, 0,  tabData );
         return tabData;
     }
 

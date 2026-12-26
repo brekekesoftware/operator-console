@@ -1,5 +1,7 @@
 import {add} from "@dnd-kit/utilities";
 
+const _TSV_UNESCAPES = { "\\" : "\\", "t" : "\t", "n" : "\n", "r" : "\r" };
+
 export  default class CallHistory2CallInfo {
 
     constructor( options ) {
@@ -115,8 +117,8 @@ export  default class CallHistory2CallInfo {
         }
 
         if (typeof o === 'string' || o instanceof String){
-            // CAREFUL(relied): \ 自体を escape しないので、値の中の文字列 \t は読み戻すとタブになる。直すと PBX に保存済みの履歴（CallHistory2._save）の読み方が変わる（2026-12）
-            let s = o.replaceAll("\t", "\\t");
+            let s = o.replaceAll("\\", "\\\\");   //must be first
+            s = s.replaceAll("\t", "\\t");
             s = s.replaceAll("\n", "\\n");
             s = s.replaceAll("\r", "\\r");
             return s;
@@ -129,9 +131,8 @@ export  default class CallHistory2CallInfo {
 
     static fromTsvValue(s) {
         if( s ) {
-            s = s.replaceAll("\\t", "\t");
-            s = s.replaceAll("\\n","\n");
-            s = s.replaceAll("\\r","\r");
+            //Single pass: otherwise an escaped backslash followed by t/n/r is misread.
+            s = s.replace( /\\([\\tnr])/g, ( _, c ) => _TSV_UNESCAPES[c] );
         }
         return s;
     }
@@ -161,10 +162,12 @@ export  default class CallHistory2CallInfo {
             console.warn("The 'uuid' column does not exist.");
             return null;
         }
+        //The header may lack the column (index -1), and the row may be shorter than the header.
+        const hasColumn = ( index ) => Number.isInteger( index ) && index >= 0 && index < valueColumns.length;
         const uuidValue = CallHistory2CallInfo.fromTsvValue( valueColumns[ uuidColumnIndex ] );
 
         let partyNumberValue = null;
-        if( valueColumns.length <= partyNumberColumnIndex ) {
+        if( !hasColumn( partyNumberColumnIndex ) ) {
             //console.warn("The 'partyNumber' column does not exist.");
         }
         else {
@@ -178,7 +181,7 @@ export  default class CallHistory2CallInfo {
         }
         else {
             const sAddCallMillisTimeValue = CallHistory2CallInfo.fromTsvValue( valueColumns[ addCallMillisTimeColumnIndex ] );
-            // CAREFUL(relied): parseInt は throw しないので catch に届かず、不正な時刻は NaN のまま残る（endCallMillisTime・answeredAt も同じ）。直すと保存済みの行が消える・並びが変わる（CallHistory2.js:451-459）（2026-12）
+            // CAREFUL(relied): parseInt は throw しないので catch に届かず、不正な時刻は NaN のまま残る。null を返す形に直すと、その行が次の保存で PBX の履歴から消える（2026-12）
             try {
                 addCallMillisTimeValue = parseInt(sAddCallMillisTimeValue);
             }
@@ -188,9 +191,8 @@ export  default class CallHistory2CallInfo {
             }
         }
 
-        // CAREFUL(relied): 列が無い（index -1）・行がヘッダより短いと undefined の trim() で TypeError になり読み込みが止まる。止まると CallHistory2.js:65-66 が PBX への保存を抑える（2026-12）
         let endCallMillisTimeValue = null;
-        if( valueColumns.length <= endCallMillisTimeColumnIndex ) {
+        if( !hasColumn( endCallMillisTimeColumnIndex ) ) {
             //console.warn("The 'endCallMillisTime' column does not exist.");
         }
         else {
@@ -199,16 +201,16 @@ export  default class CallHistory2CallInfo {
                 //console.warn("The 'endCallMillisTime' column value is empty.");
             }
             else {
-                try {
-                    endCallMillisTimeValue = parseInt(sEndCallMillisTimeValue);
-                } catch (err) {
+                endCallMillisTimeValue = parseInt(sEndCallMillisTimeValue);
+                if( isNaN( endCallMillisTimeValue ) ) {
+                    endCallMillisTimeValue = null;
                     console.warn("The 'endCallMillisTime' column value is not valid. value=" + sEndCallMillisTimeValue );
                 }
             }
         }
 
         let isIncomingColumnValue = null;
-        if( valueColumns.length <= isIncomingColumnIndex ) {
+        if( !hasColumn( isIncomingColumnIndex ) ) {
             //console.warn("The 'isIncomingColumn' column does not exist.");
         }
         else {
@@ -223,7 +225,7 @@ export  default class CallHistory2CallInfo {
         }
 
         let answeredAtColumnValue = null;
-        if( valueColumns.length <= answeredAtColumnIndex  ) {
+        if( !hasColumn( answeredAtColumnIndex ) ) {
             //console.warn("The 'answeredAtColumn' column does not exist.");
         }
         else {
@@ -232,16 +234,16 @@ export  default class CallHistory2CallInfo {
                 //console.warn("The 'endCallMillisTime' column value is empty.");
             }
             else {
-                try {
-                    answeredAtColumnValue = parseInt(sAnsweredAtColumnValue);
-                } catch (err) {
-                    console.warn("The 'endCallMillisTime' column value is not valid. value=" + sAnsweredAtColumnValue );
+                answeredAtColumnValue = parseInt(sAnsweredAtColumnValue);
+                if( isNaN( answeredAtColumnValue ) ) {
+                    answeredAtColumnValue = null;
+                    console.warn("The 'answeredAt' column value is not valid. value=" + sAnsweredAtColumnValue );
                 }
             }
         }
 
         let isTransferColumnValue = null;
-        if(  Number.isInteger( isTransferColumnIndex ) !== true || isTransferColumnIndex < 0 ) {
+        if( !hasColumn( isTransferColumnIndex ) ) {
         }
         else {
             let sIsTransferColumnValue = CallHistory2CallInfo.fromTsvValue( valueColumns[ isTransferColumnIndex ] );
@@ -255,14 +257,14 @@ export  default class CallHistory2CallInfo {
         }
 
         let recIdColumnValue = null;
-        if(  Number.isInteger( recIdColumnIndex ) !== true || recIdColumnIndex < 0 ) {
+        if( !hasColumn( recIdColumnIndex ) ) {
         }
         else {
             recIdColumnValue = CallHistory2CallInfo.fromTsvValue( valueColumns[ recIdColumnIndex ] );
         }
 
         let responderColumnValue = null;
-        if(  Number.isInteger( responderColumnIndex ) !== true || responderColumnIndex < 0 ) {
+        if( !hasColumn( responderColumnIndex ) ) {
         }
         else {
             responderColumnValue = CallHistory2CallInfo.fromTsvValue( valueColumns[ responderColumnIndex ] );

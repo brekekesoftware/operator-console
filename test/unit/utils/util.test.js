@@ -252,9 +252,7 @@ describe("Util.getRootUrlString", () => {
         set("https://a.b/x/y/z.html");
         assert.equal(Util.getRootUrlString().endsWith("/"), false);
     });
-    test("dotless host (localhost): file name should be dropped",
-        { todo: "BUG: Util.js:180 looks for '.' before the last slash (host side), so on localhost the file name is kept (already TODO(P2) in source)" },
-        () => {
+    test("dotless host (localhost): file name should be dropped", () => {
             set("http://localhost/pbx/etc/operator-console/operator-console.html");
             assert.equal(Util.getRootUrlString(), "http://localhost/pbx/etc/operator-console");
         });

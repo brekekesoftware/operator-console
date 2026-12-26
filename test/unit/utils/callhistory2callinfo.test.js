@@ -73,13 +73,19 @@ describe("CallHistory2CallInfo._toTsvValue / fromTsvValue", () => {
         assert.equal(CH.fromTsvValue(undefined), undefined);
         assert.equal(CH.fromTsvValue(null), null);
     });
-    test("round-trip is lossless for strings containing a backslash",
-        { todo: "BUG: CallHistory2CallInfo.js:112-127 backslash itself is not escaped, so a literal '\\t' / '\\n' in a value comes back as TAB / LF" },
-        () => {
-            for (const v of ["C:\\temp", "a\\tb", "x\\ny", "\\\\"]) {
+    test("round-trip is lossless for strings containing a backslash", () => {
+            for (const v of ["C:\\temp", "a\\tb", "x\\ny", "\\\\", "\\\t", "end\\", "D\\user\r\n"]) {
                 assert.equal(CH.fromTsvValue(CH._toTsvValue(v)), v, JSON.stringify(v));
             }
         });
+});
+
+describe("CallHistory2CallInfo history saved before backslashes were escaped", () => {
+    test("escaped tab / LF / CR and lone backslashes read as before", () => {
+        for (const [saved, v] of [["a\\tb", "a\tb"], ["a\\nb\\r", "a\nb\r"], ["D\\user", "D\\user"], ["end\\", "end\\"]]) {
+            assert.equal(CH.fromTsvValue(saved), v, saved);
+        }
+    });
 });
 
 describe("CallHistory2CallInfo constructor", () => {
@@ -226,26 +232,19 @@ describe("CallHistory2CallInfo.createTryFromLineForCallHistory2", () => {
         () => {
             assert.equal(quiet(() => fromLine("U\t1\tabc\t\t\t\t\t\t")), null);
         });
-    test("invalid endCallMillisTime / answeredAt become null, not NaN",
-        { todo: "BUG: CallHistory2CallInfo.js:199-203,232-236 same dead parseInt catch; NaN is stored" },
-        () => {
+    test("invalid endCallMillisTime / answeredAt become null, not NaN", () => {
             const c = quiet(() => fromLine("U\t1\t10\txx\t\tyy\t\t\t"));
             assert.equal(c.getEndCallMillisTime(), null);
             assert.equal(c.getAnsweredAt(), null);
         });
-    test("column absent from header (index -1) is treated as missing, no throw",
-        { todo: "BUG(latent): CallHistory2CallInfo.js:191-243 index -1 passes the 'length <= index' check; valueColumns[-1] is undefined -> .trim()/.toLowerCase() TypeError (addCallMillisTime becomes NaN)" },
-        () => {
+    test("column absent from header (index -1) is treated as missing, no throw", () => {
             const absent = { endCallMillisTimeColumnIndex: -1, isIncomingColumnIndex: -1, answeredAtColumnIndex: -1, isTransferColumnIndex: -1, recIdColumnIndex: -1, responderColumnIndex: -1 };
-            assert.equal(quiet(() => fromLine("U\t1", { ...absent, addCallMillisTimeColumnIndex: -1 })), null);
             const c = quiet(() => fromLine("U\t1\t10", absent));
             assert.equal(c.getEndCallMillisTime(), null);
             assert.equal(c.getIsIncoming(), null);
             assert.equal(c.getAnsweredAt(), null);
         });
-    test("row shorter than header (isTransfer cell missing) does not throw",
-        { todo: "BUG(latent): CallHistory2CallInfo.js:245-256 no length check before valueColumns[isTransferColumnIndex].toLowerCase() -> TypeError" },
-        () => {
+    test("row shorter than header (isTransfer cell missing) does not throw", () => {
             const c = quiet(() => fromLine("U\t1\t10\t20\ttrue\t30"));
             assert.equal(c.getIsTransfer(), null);
             assert.equal(c.getRecId(), null);

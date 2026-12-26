@@ -75,8 +75,7 @@ test("parseAutoDialRecentDisplayOrderForce: valid strings kept, others -> '0'", 
     assert.equal(f({}), "0");
 });
 
-test("parseAutoDialRecentDisplayOrderForce: non-numeric string -> '0'",
-    { todo: "BUG: CallHistory2.js parseAutoDialRecentDisplayOrderForce: parseInt never throws; NaN passes `n < 0 || n > max`, so 'abc' is returned" }, () => {
+test("parseAutoDialRecentDisplayOrderForce: non-numeric string -> '0'", () => {
     assert.equal(CallHistory2.parseAutoDialRecentDisplayOrderForce("abc"), "0");
 });
 
@@ -336,8 +335,7 @@ test("save trims to the save count (newest kept) and rerenders the auto dial vie
     assert.ok(rerender >= 1);
 });
 
-test("lowering the save count while sorted by date trims the visible list too",
-    { todo: "BUG: CallHistory2.js _syncSaveCount: when _prevSort was already ADD_DATETIME_DESC, sortIfNeed is a no-op and _prevSort is not reset, so the array keeps the deleted entries" }, (t) => {
+test("lowering the save count while sorted by date trims the visible list too", (t) => {
     t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1000 });
     const oc = makeOc(10);
     const ch = new CallHistory2(oc);

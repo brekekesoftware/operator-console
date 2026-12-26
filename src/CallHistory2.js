@@ -170,7 +170,6 @@ export class CallHistory2 {
             return false;
         }
 
-        const prevSortOrder = this._prevSort;
         this.sortIfNeed( CALLHISTORY2_RECENT_DISPLAY_ORDERS.ADD_DATETIME_DESC );
         //const deleted = this._CallHistoryCallInfoArray.length - 1 >= 0 && this._CallHistoryCallInfoArray.length - 1 > this._CallHistoryCallInfoArray.length - n;
         const startIndex = this._CallHistoryCallInfoArray.length - 1;
@@ -184,31 +183,18 @@ export class CallHistory2 {
             const uuid = ch2CallInfo.getCallInfoUuid();
             delete this._CallHistoryCallInfosObject[ uuid ];
         }
-        //if( deleted === true && prevSortOrder !== CALLHISTORY2_RECENT_DISPLAY_ORDERS.ADD_DATETIME_DESC ){
-        // CAREFUL(relied): 既に新しい順だと dirty にしないので、保存件数を減らしても表示の配列に消した分が残る。dirty にすると AutoDialView_ver2.jsx:2184-2194 の再描画が増える（2026-12）
-        if(  prevSortOrder !== CALLHISTORY2_RECENT_DISPLAY_ORDERS.ADD_DATETIME_DESC ){
-            this._prevSort = null;  //Set dirty
-        }
+        this._prevSort = null;  //Set dirty: the array still holds the deleted entries
         //this._saveCount = n;
         return true;
     }
 
-    // CAREFUL(unknown): parseInt は throw しないので NaN が範囲判定を抜け、"abc"・""・"01" がそのまま返って sortIfNeed が throw する。直すと保存済みの不正値が次の保存で既定値に変わる（2026-12）
     static parseAutoDialRecentDisplayOrderForce( s ){
         // CAREFUL(relied): 既定 "0" は新規の既定 "1"（SystemSettingsData.js:240、b755aef で変更）と食い違う。項目の無い保存済みレイアウトの表示順がこれに頼っている（2026-12）
         const defaultOrder = CALLHISTORY2_RECENT_DISPLAY_ORDERS.CALL_OR_INCOMING_COUNT_DESC;
         if( typeof s !== 'string' ){
             return defaultOrder;
         }
-        let  n;
-        try {
-            n = parseInt(s);
-        }
-        catch(err){
-            return defaultOrder;
-        }
-        const maxNumber = Object.keys( CALLHISTORY2_RECENT_DISPLAY_ORDERS ).length - 1;
-        if( n < 0 || n > maxNumber ){
+        if( !Object.values( CALLHISTORY2_RECENT_DISPLAY_ORDERS ).includes( s ) ){
             return defaultOrder;
         }
         return s;

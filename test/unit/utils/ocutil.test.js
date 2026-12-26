@@ -105,8 +105,8 @@ describe("OCUtil.getExtensionStatusClassName / isExtensionBusy", () => {
     test("registered without calls -> green", () => {
         assert.equal(OCUtil.getExtensionStatusClassName("reg", st), "led-green");
     });
-    test("registered without calls counts as busy (current behavior; 'registered' is never set today)", () => {
-        assert.equal(OCUtil.isExtensionBusy("reg", st), true);
+    test("registered without calls is not busy", () => {
+        assert.equal(OCUtil.isExtensionBusy("reg", st), false);
     });
     test("idle / unknown status / missing -> grey, not busy", () => {
         for (const id of ["idle", "other", "nope"]) {

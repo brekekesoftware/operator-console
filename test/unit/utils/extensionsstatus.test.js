@@ -49,9 +49,7 @@ describe("ExtensionsStatus", () => {
             es.onDeleteExtensionStatusProperty(null, st, "", "hanging", ev("1", "t"));
             assert.equal(calls.length, 1);
         });
-        test("extension present without callStatus does not throw",
-            { todo: "BUG(latent): ExtensionsStatus.js:62 Object.hasOwn(undefined, ...) throws TypeError when the extension entry has other keys but no callStatus" },
-            () => {
+        test("extension present without callStatus does not throw", () => {
                 const { es, calls } = make();
                 es.onDeleteExtensionStatusProperty(null, { 1: { registered: true } }, "", "hanging", ev("1", "t"));
                 assert.equal(calls.length, 1);

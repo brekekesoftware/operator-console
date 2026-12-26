@@ -150,6 +150,20 @@ test("TabsData insertTab at first selected tab goes to index 0", () => {
     assert.deepEqual(labels(t), ["x", "a", "b"]);
 });
 
+test("TabsData insertTab with a stale selected key appends", () => {
+    const t = tabsWith(["a", "b", "c"]);
+    t.setSelectedTabKeyAsInt(9);
+    t.insertTab("x");
+    assert.deepEqual(labels(t), ["a", "b", "c", "x"]);
+});
+
+test("TabsData removeSelectedTabData on the only tab does not throw", () => {
+    const t = tabsWith(["a"]);
+    t.setSelectedTabKeyAsInt(0);
+    assert.equal(t.removeSelectedTabData(), true);
+    assert.equal(t.getTabDataCount(), 0);
+});
+
 test("TabsData selected key setters keep int and string in sync", () => {
     const t = tabsWith(["a", "b"]);
     t.setSelectedTabKeyAsString("1");

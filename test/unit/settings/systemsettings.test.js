@@ -194,15 +194,13 @@ test("format: recent display order out of range / non-string -> '0'", () => {
     assert.equal(f(null), "0");
 });
 
-test("format: recent display order non-numeric string -> '0'",
-    { todo: "BUG: CallHistory2.parseAutoDialRecentDisplayOrderForce: parseInt('abc') is NaN, NaN passes both range checks and 'abc' is returned; sortIfNeed then throws 'Unknown sort order'" }, () => {
+test("format: recent display order non-numeric string -> '0'", () => {
     const f = (v) => new SystemSettingsData(null)._formatSystemSettingsAppData({ autoDialRecentDisplayOrder: v }).autoDialRecentDisplayOrder;
     assert.equal(f("abc"), "0");
     assert.equal(f(""), "0");
 });
 
-test("format: recent display order '01' / ' 1' are normalised to a known value",
-    { todo: "BUG: same function returns the raw string ('01'), which is not a RECENT_DISPLAY_ORDERS value; sortIfNeed throws" }, () => {
+test("format: recent display order '01' / ' 1' are normalised to a known value", () => {
     const f = (v) => new SystemSettingsData(null)._formatSystemSettingsAppData({ autoDialRecentDisplayOrder: v }).autoDialRecentDisplayOrder;
     assert.ok(["0", "1"].includes(f("01")));
     assert.ok(["0", "1"].includes(f(" 1")));
